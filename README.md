@@ -1,58 +1,108 @@
-# shiny-scatter-plot-app
+# Plot Explorer (Shiny)
 
-Save these three files to the required directoy and change the directory location. use command - getwd()
+A point-and-click R Shiny app for exploring tabular data — scatterplots with
+correlation stats and a hover readout, plus stacked bar plots. Upload any
+CSV/TSV, pick your columns from dropdowns, and the plot updates live. No
+coding needed to change variables or datasets.
 
-Register with https://www.shinyapps.io/admin/#/ and follow the instructions to set the connection online. hint(rsconnect)
+Built from and heavily extended the
+[sivkri/shiny-scatter-plot-app](https://github.com/sivkri/shiny-scatter-plot-app)
+template.
 
+---
 
-# Shiny App
+## Features
 
-This repository contains a Shiny app that showcases a scatter plot visualization based on user input.
+### Scatter plot
+- Choose **x** and **y** from your numeric columns.
+- Optional **regression line** (least-squares fit).
+- **Pearson r, r², p-value and n** annotated on the plot and printed below it.
+- **Hover readout**: move the cursor over a dot and the panel below the plot
+  lists that sample's label, its x and y values, and **every other column**
+  for that row.
+- **Download PNG** (300 dpi).
 
-## Installation
+### Stacked bar plot
+Two flavours, because "stack multiple columns" can mean two things:
+- **Counts by category** — pick an x (grouping) column and a fill column; bars
+  show counts per group, split by the fill category.
+- **Stack numeric columns** — pick an x column and several numeric columns;
+  each column becomes a stacked segment per group, aggregated by **mean** or
+  **sum**.
 
-To run this Shiny app locally, follow these steps:
+> Note: stacking only makes sense when the stacked columns are genuine
+> components of a total. Stacking several *alternative estimates of the same
+> quantity* into one bar is not meaningful — use the scatter (or a grouped/
+> dodged bar) for those comparisons.
 
-1. Clone the repository to your local machine using Git or download the ZIP file.
-2. Make sure you have R and the required packages installed.
-3. Open R or RStudio.
-4. Set the working directory to the cloned repository or the extracted ZIP folder using the `setwd()` function.
-5. Install the necessary packages by running `install.packages(c("shiny", "ggplot2"))`.
-6. Run the app by executing `shiny::runApp()`.
-
-## Usage
-
-Once the app is running, you can interact with it using the provided user interface. The app allows you to select the X and Y axes for the scatter plot and choose the point color. The plot will be updated dynamically based on your selections.
+---
 
 ## Files
 
-The repository includes the following files:
+| File | Purpose |
+|------|---------|
+| `ui.R` | User interface: file upload, plot-type switch, dynamic column selectors |
+| `server.R` | Server logic: file reading, dropdown population, plots, hover, stats, download |
+| `README.md` | This file |
 
-- `server.R`: This file contains the server-side code of the Shiny app. It loads data, constructs the plot, and defines the app's behavior.
+---
 
-- `ui.R`: This file contains the user interface code of the Shiny app. It defines the layout and components of the app, including input controls and output elements.
+## Requirements
 
-## Dependencies
+R with these packages (only two — no plotly):
 
-The Shiny app relies on the following R packages:
+```r
+install.packages(c("shiny", "ggplot2"))
+```
 
-- shiny: Provides the framework for building interactive web applications in R.
-- ggplot2: Offers powerful visualization capabilities, used here to create the scatter plot.
+---
 
-Make sure you have these packages installed before running the app.
+## Running the app
 
-## Contributing
+```r
+# point R at the folder containing ui.R and server.R
+setwd("/path/to/this/folder")
+shiny::runApp()
+```
 
-Contributions to this project are welcome. If you have any suggestions, bug reports, or feature requests, please open an issue on the repository. You can also submit pull requests with proposed changes.
+This opens the app in your browser. Then:
 
-## License
+1. **Upload** a CSV or TSV via the *Upload CSV or TSV file* button.
+2. Pick a **Plot type** (Scatter or Stacked bar).
+3. Choose your columns from the dropdowns — they populate automatically from
+   your file (numeric columns for x/y and stacking; all columns for grouping,
+   fill and the hover label).
+4. Click **Download plot (PNG)** to export.
 
-This project is licensed under the [MIT License](LICENSE).
+---
 
-## Contact
+## Data format
 
-If you have any questions or inquiries, feel free to contact the project owner:
+- **First row must be column names.**
+- Numbers use a **point** decimal separator (`0.34`, not `0,34`).
+- Missing values may be blank or `NA`; rows with a missing x or y are skipped
+  in the scatter and its statistics.
+- Works for any rectangular CSV/TSV — not tied to one dataset.
 
-- Name: Siva
-- Email: indiangene@gmail.com
-- GitHub: https://github.com/sivkri
+---
+
+## Troubleshooting
+
+**"Could not read the file"**
+Check the file is comma- or tab-separated with a header row. Files ending
+`.tsv`/`.txt` are read as tab-separated; `.csv` as comma-separated.
+
+---
+
+## Known limitations / design notes
+
+- **Correlation is Pearson** (matches the linear regression line). Swap
+  `method = "pearson"` for `"spearman"` in `server.R` if you need a
+  rank-based correlation.
+
+---
+
+## Credits
+
+- Original template: [sivkri/shiny-scatter-plot-app](https://github.com/sivkri/shiny-scatter-plot-app)
+- Built with [Shiny](https://shiny.rstudio.com/) and [ggplot2](https://ggplot2.tidyverse.org/).
